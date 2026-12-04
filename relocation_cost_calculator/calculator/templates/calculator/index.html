@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switzerland to UK Assignment Cost</title>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:1100px;margin:32px auto;padding:0 18px;color:#202938;line-height:1.5}
+    nav{display:flex;gap:12px;border-bottom:1px solid #ccd3dc;margin:20px 0}
+    nav a{padding:10px 14px;text-decoration:none;color:#164b80}nav a.active{font-weight:bold;border-bottom:3px solid #164b80}
+    fieldset{border:1px solid #d6dce4;border-radius:8px;padding:18px;margin:18px 0}label{font-weight:600}
+    input{display:block;max-width:360px;width:100%;padding:8px;margin:5px 0 12px;box-sizing:border-box}
+    .helptext{display:block;color:#596579;font-size:.9em;margin-top:-8px;margin-bottom:12px}
+    button{background:#164b80;color:white;border:0;border-radius:5px;padding:11px 18px;font-size:1rem;cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin:10px 0 22px}th,td{padding:9px;border:1px solid #ccd3dc;text-align:left}th{background:#f0f3f7}
+    .total{font-size:1.35rem;font-weight:bold}.note{background:#f5f7fa;padding:14px;border-radius:7px}
+    .errorlist{color:#a21d24}
+  </style>
+</head>
+<body>
+<h1>Switzerland → UK relocation cost calculator</h1>
+<p>Two-year assignment estimate using tax equalisation. Currency conversion is fixed at the input exchange rate.</p>
+<nav><a class="active" href="{% url 'home' %}">1. Cost estimate</a><a href="{% url 'immigration:overview' %}">2. Immigration</a></nav>
+<form method="post">
+  {% csrf_token %}
+  <fieldset><legend><strong>Assignment pay and benefits</strong></legend>
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div>{{ field.label_tag }}{{ field }}{% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>
+    {% endfor %}
+  </fieldset>
+  <button type="submit">Calculate two-year cost</button>
+</form>
+{% if results %}
+<hr><h2>Results</h2>
+<p class="note">The output follows the assignment's four sections: home pay, assignment benefits, host tax and charges, and hypothetical home-country deductions.</p>
+<h3>Year 1 (6 April 2026 – 5 April 2027)</h3>
+<table><tr><th>Section / item</th><th>Amount (£)</th></tr>
+<tr><th colspan="2">1. Home pay</th></tr>
+<tr><td>Salary and bonus (gross home pay)</td><td>{{ results.year_1.home_pay_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">2. Assignment benefits</th></tr>
+<tr><td>Cash relocation allowance (taxable cash)</td><td>{{ results.year_1.cash_allowance_gbp|floatformat:2 }}</td></tr>
+<tr><td>Employer-paid housing</td><td>{{ results.year_1.annual_housing_gbp|floatformat:2 }}</td></tr>
+<tr><td>Moving costs</td><td>{{ results.year_1.moving_costs_gbp|floatformat:2 }}</td></tr>
+<tr><td>Temporary housing</td><td>{{ results.year_1.temporary_housing_gbp|floatformat:2 }}</td></tr>
+<tr><td>Taxable relocation benefit included in UK tax base</td><td>{{ results.year_1.taxable_relocation_benefits_gbp|floatformat:2 }}</td></tr>
+<tr><td>Taxable accommodation benefit included in UK tax base</td><td>{{ results.year_1.taxable_accommodation_benefit_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">3. Host tax and charges paid by employer</th></tr>
+<tr><td>Employer-paid UK income tax (grossed up)</td><td>{{ results.year_1.employer_paid_uk_tax_gbp|floatformat:2 }}</td></tr>
+<tr><td>Swiss employer AHV/IV/EO and ALV</td><td>{{ results.year_1.swiss_employer_social_gbp|floatformat:2 }}</td></tr>
+<tr><td>UK employer NIC</td><td>{{ results.year_1.uk_employer_nic_gbp|floatformat:2 }}</td></tr>
+<tr><td>UK Class 1A NIC</td><td>{{ results.year_1.uk_class_1a_nic_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">4. Hypothetical Swiss deductions</th></tr>
+<tr><td>Hypothetical Swiss income tax</td><td>-{{ results.year_1.hypothetical_swiss_tax_gbp|floatformat:2 }}</td></tr>
+<tr><td>Hypothetical employee Swiss social security</td><td>-{{ results.year_1.hypothetical_swiss_social_gbp|floatformat:2 }}</td></tr>
+<tr><th>Total Year 1 employer cost</th><th>£{{ results.year_1.total_employer_cost_gbp|floatformat:2 }}</th></tr></table>
+
+<h3>Year 2 (6 April 2027 – 5 April 2028)</h3>
+<table><tr><th>Section / item</th><th>Amount (£)</th></tr>
+<tr><th colspan="2">1. Home pay</th></tr><tr><td>Salary and bonus (gross home pay)</td><td>{{ results.year_2.home_pay_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">2. Assignment benefits</th></tr><tr><td>Employer-paid housing</td><td>{{ results.year_2.annual_housing_gbp|floatformat:2 }}</td></tr>
+<tr><td>Taxable accommodation benefit included in UK tax base</td><td>{{ results.year_2.taxable_accommodation_benefit_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">3. Host tax and charges paid by employer</th></tr>
+<tr><td>Employer-paid UK income tax (grossed up)</td><td>{{ results.year_2.employer_paid_uk_tax_gbp|floatformat:2 }}</td></tr>
+<tr><td>Swiss employer AHV/IV/EO and ALV</td><td>{{ results.year_2.swiss_employer_social_gbp|floatformat:2 }}</td></tr>
+<tr><td>UK employer NIC</td><td>{{ results.year_2.uk_employer_nic_gbp|floatformat:2 }}</td></tr>
+<tr><td>UK Class 1A NIC</td><td>{{ results.year_2.uk_class_1a_nic_gbp|floatformat:2 }}</td></tr>
+<tr><th colspan="2">4. Hypothetical Swiss deductions</th></tr>
+<tr><td>Hypothetical Swiss income tax</td><td>-{{ results.year_2.hypothetical_swiss_tax_gbp|floatformat:2 }}</td></tr>
+<tr><td>Hypothetical employee Swiss social security</td><td>-{{ results.year_2.hypothetical_swiss_social_gbp|floatformat:2 }}</td></tr>
+<tr><th>Total Year 2 employer cost</th><th>£{{ results.year_2.total_employer_cost_gbp|floatformat:2 }}</th></tr></table>
+<p class="total">Total two-year employer cost: £{{ results.total_two_year_cost_gbp|floatformat:2 }}</p>
+<p>Multiple of gross home pay: Year 1 {{ results.year_1.multiple_of_home_pay|floatformat:2 }}×; Year 2 {{ results.year_2.multiple_of_home_pay|floatformat:2 }}×.</p>
+<h3>Social-security decision</h3>
+<p><strong>{{ results.year_1.social_security_country }}</strong> — {{ results.year_1.social_security_reason }}</p>
+<h3>Important assumptions</h3>
+<ul>
+<li>Swiss certificate of coverage is assumed to exist when the box is ticked. The Swiss employer must remain the employer; a UK payroll does not by itself prove or disprove coverage.</li>
+<li>Hypothetical Swiss tax defaults are CHF 31,167 (Year 1) and CHF 29,578 (Year 2), based on the supplied Zurich 2026 calculator outputs. The calculator inputs included assumed age 35 and CHF 0 net wealth; the brief does not specify these.</li>
+<li>Hypothetical employee Swiss social security is calculated on base salary plus bonus, excluding the one-off relocation allowance. Employer Swiss contributions include the cash allowance in Year 1.</li>
+<li>The £8,000 relocation exemption is applied to moving costs and, if selected, temporary housing. Eligibility and payment deadlines must be checked against HMRC conditions.</li>
+<li>London accommodation benefit assumes the employer's £36,000 annual rent is at least the HMRC annual value. The property annual value was not supplied.</li>
+<li>UK tax rates for 2026/27 are used in both years, as instructed by the brief, even though the second assignment year is 2027/28.</li>
+<li>Swiss employer family allowance, accident insurance, BVG, exchange-rate fluctuations and other individual adjustments are excluded.</li>
+</ul>
+{% endif %}
+<h3>Official tax sources</h3>
+<ul>
+<li><a href="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027" target="_blank" rel="noopener">HMRC: Employer NIC rates and thresholds 2026/27</a></li>
+<li><a href="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past" target="_blank" rel="noopener">HMRC: Income Tax rates and allowances 2026/27</a></li>
+<li><a href="https://www.gov.uk/expenses-and-benefits-relocation/whats-exempt" target="_blank" rel="noopener">HMRC: Qualifying relocation costs and £8,000 exemption</a></li>
+<li><a href="https://www.gov.uk/expenses-and-benefits-relocation/what-to-report-and-pay" target="_blank" rel="noopener">HMRC: Reporting and NIC treatment of relocation costs</a></li>
+<li><a href="https://www.gov.uk/expenses-and-benefits-accommodation/work-out-the-value" target="_blank" rel="noopener">HMRC: Valuing employer-provided accommodation</a></li>
+<li><a href="https://www.gov.uk/guidance/social-security-contributions-for-workers-coming-to-the-uk-from-the-eea-or-switzerland" target="_blank" rel="noopener">HMRC: Social security for workers coming to the UK from Switzerland</a></li>
+<li><a href="https://www.bsv.admin.ch/en/contributions-overview" target="_blank" rel="noopener">Swiss Federal Social Insurance Office: contribution rates</a></li>
+<li><a href="https://www.estv.admin.ch/en/tax-calculator-calculate-taxes" target="_blank" rel="noopener">Swiss Federal Tax Administration: tax calculator</a></li>
+</ul>
+</body></html>
